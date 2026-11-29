@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.40.0.1-backpatch-00001
+release: 2.40.0.1-backpatch-00002
 baseline: v2.40.0+backpatch.baseline
 fixes:
   - cve: CVE-2026-27446
@@ -10,12 +10,21 @@ fixes:
     basis: backport
     artifacts:
       - org.apache.activemq:artemis-server
-    note: New in this release; ported onto 2.40.0; fixed at 2.40.0.1-backpatch-00001 (backpatch-activemq-artemis@898f6cc).
+    note: Carried from 2.40.0.1-backpatch-00001; ported onto 2.40.0; fixed at 2.40.0.1-backpatch-00001 (backpatch-activemq-artemis@898f6cc).
+  - cve: CVE-2026-32642
+    upstream_fix_url: https://github.com/apache/activemq-artemis/commit/75f51f0198221355e694c4db31e74a268c963cd6
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-32642
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-activemq-artemis/compare/f492049~1...458c6bd
+    basis: backport
+    artifacts:
+      - org.apache.activemq:artemis-openwire-protocol
+      - org.apache.activemq:artemis-jakarta-openwire-protocol
+    note: New in this release; ported onto 2.40.0; fixed at 2.40.0.1-backpatch-00002 (backpatch-activemq-artemis@f492049..458c6bd).
 tests:
-  commit: 898f6ccc8cdfe0dc8664a3acace97dda917bc10f
-  command: artemis-server's module suite, mvn -B -pl artemis-server -Dmaven.test.failure.ignore=true clean test, in a Linux container (azul/zulu-openjdk:17, linux/arm64) with the tree copied onto the container's own filesystem (StatusTest's reload check under target/tmp misses directory changes on the macOS bind mount); plus the fix's integration test FederationDownstreamDirectTest (tests/integration-tests, -DskipIntegrationTests=false) on the Mac, Zulu 17.0.16; the module suite runs in a container because this Mac's /etc holds an empty raalauncher.json, which 2.40.0's MainTest#testNull reads
-  runtime: "OpenJDK 17 (Zulu): artemis-server's suite in the azul/zulu-openjdk:17 container (linux/arm64), FederationDownstreamDirectTest on the Mac (Zulu 17.0.16); Apache Maven 3.9.16"
-  report: artemis-server-2.40.0.1-backpatch-00001-tests.zip
-  report_sha256: 283e40916fd489010e8c2e9cd1602ca64f1de8602959b68f4bf953d0eeefff79
+  commit: 458c6bd8fbdddcad6df961de39f041b750b4ee3f
+  command: mvn -B -pl artemis-protocols/artemis-openwire-protocol -Dmaven.test.failure.ignore=true test (the module suite), then mvn -B -pl tests/integration-tests -DskipIntegrationTests=false -Dmaven.test.failure.ignore=true clean test with -Dtest naming FederationDownstreamDirectTest (00001's test), JMSTopicSubscriberWithSecurityTest, JMSMismatchedRoutingTypeTest, AmqpMessageRoutingTest, OpenWireFlowControlFailTest, MessagesExpiredPagingTest and org/apache/activemq/artemis/tests/integration/openwire/**/*Test, on the Mac, Zulu 17.0.16, after installing the changed modules
+  runtime: OpenJDK 17 (Zulu 17.0.16) on the Mac, Apache Maven 3.9.16
+  report: artemis-openwire-protocol-2.40.0.1-backpatch-00002-tests.zip
+  report_sha256: dee788a7e1878500ee500fcd5144a1a6de0e3912002505b16d2535d6bf2e0cca
   result: pass
-  note: "844 tests at the patch commit, 34 of them skipped by the suite, 0 failed, 0 errors. The artemis-server suite ran in the container at the fix's tree; FederationDownstreamDirectTest, in tests/integration-tests outside that module, ran on the Mac at the same tree. Accepted verifier finding C (a class changed without a changed source): ActiveMQServerLogger_impl, which the build generates from ActiveMQServerLogger, the logger interface this port adds messages to; never edited. Accepted finding A, same cause: Central's sources jar carries the generated ActiveMQMessageBundle_impl, ActiveMQServerLogger_impl and LoggingActiveMQServerPluginLogger_impl, which are not in the tree."
+  note: 465 tests at the patch commit, 7 of them skipped by the suite, 0 failed, 0 errors. artemis-openwire-protocol's module suite, then tests/integration-tests (-DskipIntegrationTests=false) with 00001's FederationDownstreamDirectTest, the fix's five test classes and every test class under org/apache/activemq/artemis/tests/integration/openwire, at the fix's tree.
