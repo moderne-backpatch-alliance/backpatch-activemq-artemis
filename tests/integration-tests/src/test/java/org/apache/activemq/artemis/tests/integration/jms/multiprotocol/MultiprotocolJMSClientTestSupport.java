@@ -77,6 +77,10 @@ public abstract class MultiprotocolJMSClientTestSupport extends ActiveMQTestBase
    protected ConnectionSupplier CoreConnection = () -> createCoreConnection();
    protected ConnectionSupplier OpenWireConnection = () -> createOpenWireConnection();
 
+   enum Protocol {
+      AMQP, CORE, OPENWIRE
+   }
+
    @BeforeEach
    @Override
    public void setUp() throws Exception {
@@ -320,6 +324,10 @@ public abstract class MultiprotocolJMSClientTestSupport extends ActiveMQTestBase
       return createConnection(getBrokerQpidJMSConnectionURI(), null, null, clientId, true);
    }
 
+   protected Connection createConnection(String username, String password) throws JMSException {
+      return createConnection(getBrokerQpidJMSConnectionURI(), username, password, null, true);
+   }
+
    protected Connection createConnection(URI remoteURI,
                                                 String username,
                                                 String password,
@@ -366,6 +374,10 @@ public abstract class MultiprotocolJMSClientTestSupport extends ActiveMQTestBase
 
    protected Connection createCoreConnection(String clientId) throws JMSException {
       return createCoreConnection(getBrokerCoreJMSConnectionString(), null, null, clientId, true);
+   }
+
+   protected Connection createCoreConnection(String username, String password) throws JMSException {
+      return createCoreConnection(getBrokerCoreJMSConnectionString(), username, password, null, true);
    }
 
    protected Connection createCoreConnection(String connectionString,
@@ -442,5 +454,9 @@ public abstract class MultiprotocolJMSClientTestSupport extends ActiveMQTestBase
 
    interface ConnectionSupplier {
       Connection createConnection() throws JMSException;
+   }
+
+   interface SecureConnectionSupplier {
+      Connection createConnection(String username, String Password) throws JMSException;
    }
 }
