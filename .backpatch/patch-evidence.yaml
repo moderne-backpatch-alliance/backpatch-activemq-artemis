@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 2.40.0.1-backpatch-00001
+baseline: v2.40.0+backpatch.baseline
+fixes:
+  - cve: CVE-2026-27446
+    upstream_fix_url: https://github.com/apache/activemq-artemis/commit/521e672e4108675806d748158444ce23f9ef76ca
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-27446
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-activemq-artemis/commit/898f6cc
+    basis: backport
+    artifacts:
+      - org.apache.activemq:artemis-server
+    note: New in this release; ported onto 2.40.0; fixed at 2.40.0.1-backpatch-00001 (backpatch-activemq-artemis@898f6cc).
+tests:
+  commit: 898f6ccc8cdfe0dc8664a3acace97dda917bc10f
+  command: artemis-server's module suite, mvn -B -pl artemis-server -Dmaven.test.failure.ignore=true clean test, in a Linux container (azul/zulu-openjdk:17, linux/arm64) with the tree copied onto the container's own filesystem (StatusTest's reload check under target/tmp misses directory changes on the macOS bind mount); plus the fix's integration test FederationDownstreamDirectTest (tests/integration-tests, -DskipIntegrationTests=false) on the Mac, Zulu 17.0.16; the module suite runs in a container because this Mac's /etc holds an empty raalauncher.json, which 2.40.0's MainTest#testNull reads
+  runtime: "OpenJDK 17 (Zulu): artemis-server's suite in the azul/zulu-openjdk:17 container (linux/arm64), FederationDownstreamDirectTest on the Mac (Zulu 17.0.16); Apache Maven 3.9.16"
+  report: artemis-server-2.40.0.1-backpatch-00001-tests.zip
+  report_sha256: 283e40916fd489010e8c2e9cd1602ca64f1de8602959b68f4bf953d0eeefff79
+  result: pass
+  note: "844 tests at the patch commit, 34 of them skipped by the suite, 0 failed, 0 errors. The artemis-server suite ran in the container at the fix's tree; FederationDownstreamDirectTest, in tests/integration-tests outside that module, ran on the Mac at the same tree. Accepted verifier finding C (a class changed without a changed source): ActiveMQServerLogger_impl, which the build generates from ActiveMQServerLogger, the logger interface this port adds messages to; never edited. Accepted finding A, same cause: Central's sources jar carries the generated ActiveMQMessageBundle_impl, ActiveMQServerLogger_impl and LoggingActiveMQServerPluginLogger_impl, which are not in the tree."
