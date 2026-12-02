@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 2.19.1.1-backpatch-00001
+baseline: v2.19.1+backpatch.baseline
+fixes:
+  - cve: CVE-2022-35278
+    upstream_fix_url: https://github.com/apache/activemq-artemis/commit/ab1d7a218eb6377e0064c69c0c3562a4df309808
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-35278
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-activemq-artemis/commit/276119e
+    basis: backport
+    artifacts:
+      - org.apache.activemq:artemis-plugin
+    note: New in this release; ported onto 2.19.1; fixed at 2.19.1.1-backpatch-00001 (backpatch-activemq-artemis@276119e).
+tests:
+  commit: 276119ebe092a2a65c3eea92938dd77bba7c2c4f
+  command: "mvn -B -T1 -o -pl artemis-hawtio/artemis-plugin clean package, then the console probe (bin/probe.sh, bin/console-probe.js in the line's work dir): Central's apache-artemis 2.19.1 distribution with the built artemis-plugin war, one broker (admin user, localhost, port offset 3000), a queue named <b class=cveprobeq>q1</b> on an address named <i class=cveprobea>a1</i>, the console's Queues tab in headless Chromium; each name must render as the text of its link, not as markup"
+  runtime: "OpenJDK 1.8.0_382 (Zulu), Apache Maven 3.9.16; console probe: Central's apache-artemis 2.19.1 distribution with the built artemis-plugin war, headless Chromium (Playwright chromium-headless-shell 1217) driven by playwright-core 1.59.1 on Node 22.16.0"
+  report: artemis-plugin-2.19.1.1-backpatch-00001-tests.zip
+  report_sha256: 0e9d3f0f635526628eb4ff305bbcd4662ac941245d4d0b6c342d84aaef73bb37
+  result: pass
+  note: "2 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. The fix is JavaScript in the web console (artemis-plugin war); upstream added no test for it and the module has no tests, so the suite is the console probe above, written for this line (ConsoleNameEscapingProbe, 2 cases). At the baseline both cases fail: the names render as <b> and <i> elements inside the link. Central's artemis-plugin 2.19.1 war carries the tag's webapp files unchanged (29 files compared)."
